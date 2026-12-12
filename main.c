@@ -122,7 +122,7 @@ void displayMainMenu(){
 				searchFlight();
 				break;
 			case 4:
-				bookFlight();
+				bookflight();
 				break;
 			case 5:
 				cancelbooking();
@@ -140,8 +140,9 @@ void displayMainMenu(){
 				default:
 					printf("You have selected an Invalid choice Try again!");
 		}
-	}
-	while(choice!=8);
+	} while(choice!=8);
+}
+
 	// breaking menu here
 	int adminlogin(){
 		char user_name[50];
@@ -194,7 +195,7 @@ void displayMainMenu(){
 					deleteFlight();
 					break;
 				case 6:
-					displaypasseners();
+					displaypassengers();
 					break;
 				case 7:
 					displaybookings();
@@ -203,7 +204,7 @@ void displayMainMenu(){
 					displayPayments();
 					break;
 				case 9:
-					generateReport();
+					generateReports();
 					break;
 				case 10:
 					printf("\nAdmin Logged Out Successfully !\n");
@@ -211,9 +212,9 @@ void displayMainMenu(){
 					default:
 						printf("\nInvalid Choice ! Enter a number between(1-10)\n");
 			}
-		}
-		while(choice!=10);
-	}
+		} while(choice!=10);
+	} 
+	
 	void addFlight(){
 		struct Flight * temp;
 		temp = realloc(flights,(flightcount + 1) * sizeof(struct Flight));
@@ -259,7 +260,74 @@ void displayMainMenu(){
 			printf("\n=================================================================================================================================\n");
 		}
 	}
-	searchFlight(){
+	void searchFlight(){
+		int choice , i , found=0;
+		int id;
+		char flightNo[15];
+		char departure[40] , destination[40] , date[15];
+		if(flightcount==0){
+			printf("\n No Flights Available");
+			return;
+		}
+		printf("\n=========== SEARCH FLIGHTS =============");
+		printf("1. Search by Flight ID\n");
+		printf("2. Search by Flight Number\n");
+		printf("3. Search by  Route\n");
+		printf("4. Search by Date\n");
+		printf("Enter your choice: ");
+		scanf("%d", &choice);
+		switch(choice){
+			case 1:
+				printf("Enter Flight ID: ");
+				scanf("%d", &id);
+				break;
+			case 2:
+				printf("Enter Flight Number: ");
+				scanf("%19s", &flightNo);
+				break;
+			case 3:
+				printf("Enter Departure City: ");
+				scanf("%39[^\n]", departure);
+				printf("Enter Destination City: ");
+				scanf("%39[^\n]", destination);
+				break;
+			case 4:
+				printf("Enter Flight Date (DD/MM/YY): ");
+				scanf("%14s", date);
+				break;
+				default:
+					printf("\nInvalid Search Choice\n");
+					return;
+		}
+		for(i=0 ; i<flightcount; i++){
+			if(choice==1 && flights[i].flight_id==id) {
+				found = 1;
+			}
 		
+		else if(choice==2 && strcmp(flights[i].flight_num, flightNo)==0){
+		        found = 1;	
+		}
+		else if(choice==3 && strcmp(flights[i].departure , departure)==0 && strcmp(flights[i].arrival,destination)==0){
+			found = 1;
+		}
+		else if(choice==4 && strcmp(flights[i].date,date)==0){
+		found = 1;	
+		}
+		if(found==1){
+			printf("\n========== FLIGHT FOUND ============\n");
+			printf("FLIGHT ID: %d\n",flights[i].flight_id);
+			printf("AIRLINE: %s\n",flights[i].airline);
+			printf("FLIGHT NUMBER: %s\n",flights[i].flight_num);
+			printf("DEPARTURE: %s\n",flights[i].departure);
+			printf("ARRIVAL: %s\n",flights[i].arrival);
+			printf("DATE: %s\n",flights[i].date);
+			printf("TIME: %s\n",flights[i].time);
+			printf("TICKET PRICE: Rs %.2f\n",flights[i].price);
+			printf("AVAILABLE SEATS: %d\n",flights[i].available_seats);
+			break;
+		}
 	}
-}
+		if(found==0){
+			printf("\nFLIGHT NOT FOUND !\n");
+		}
+	}
