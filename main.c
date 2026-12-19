@@ -65,6 +65,8 @@ void deleteFlight();
 void registerpassenger();
 void displaypassengers();
 void searchpassengers();
+void updatepassengers();
+void deletepassengers();
 // booking functions decleration
 void bookflight();
 void displaybookings();
@@ -179,8 +181,10 @@ void displayMainMenu(){
 			printf("6. VIEW ALL BOOKINGS\n");
 			printf("7. VIEW PAYMENT RECORDS\n");
 			printf("8. SEARCH PASSENGERS\n");
-			printf("9. VIEW REVENUE REPORT\n");
-			printf("10. LOGOUT\n");
+			printf("9. UPDATE PASSENGERS\n");
+			printf("10.DELETE PASSENGERS\n");
+			printf("11. VIEW REVENUE REPORT\n");
+			printf("12. LOGOUT\n");
 			printf("Select any one option from above to proceed: ");
 			if(scanf("%d", &choice)!=1){
 				while((getchar())!='\n' && ch!=EOF);
@@ -212,15 +216,20 @@ void displayMainMenu(){
 					searchpassengers();
 					break;
 				case 9:
-					generateReports();
+				    updatepassengers();
 					break;
 				case 10:
-					printf("\nAdmin Logged Out Successfully !\n");
+				    deletepassengers();
 					break;
+				case 11:
+					generateReports();
+					break;
+				case 12:
+					printf("\nADMIN LOGGED OUT SUCCESSFULLY !\n");
 					default:
 						printf("\nInvalid Choice ! Enter a number between(1-10)\n");
 			}
-		} while(choice!=10);
+		} while(choice!=12);
 	} 
 	
 	void addFlight(){
@@ -645,6 +654,129 @@ void searchpassengers()
 		printf("\n PASSENGER NOT FOUND! \n");
 	}
 }
+
+void updatepassengers(){
+	int  choice,id, i, ch, found=0;
+	if(passengercount==0){
+		printf("\nNO passengers registered yet !\n");
+		return;
+	}
+	printf("Enter Passenger ID to update: ");
+	scanf("%d", &id);
+	for(i=0;i<passengercount; i++){
+		if(passengers[i].passenger_id == id){
+			found = 1;
+			do
+			{
+				printf("\n===================UPDATE PASSENGER DETAILS=====================\n");
+				printf("1. UPDATE NAME\n");
+				printf("2. UPDATE AGE\n");
+				printf("3. UPDATE GENDER\n");
+				printf("4. UPDATE PHONE\n");
+				printf("5. UPDATE EMAIL\n");
+				printf("6. BACK\n");
+			printf("Enter your choice to update details: ");
+			if(scanf("%d",&choice) !=1){
+				while((ch=getchar()) !='\n' && ch!=EOF)
+				choice=0;
+			}
+			switch(choice){
+				case 1:
+					printf("Enter New Name: ");
+					scanf(" %39[^\n]",passengers[i].passenger_name);
+					break;
+				case 2:
+					printf("Enter New Age: ");
+					scanf("%d",&passengers[i].passenger_age);
+					 break;
+				case 3:
+					printf("Enter New Gender (M/F): ");
+					scanf(" %c",&passengers[i].passenger_gender);
+					break;
+				case 4:
+					printf("Enter New Phone: ");
+					scanf(" %19s",passengers[i].phone);
+					break;
+				case 5:
+					printf("Enter New Email: ");
+					scanf(" %59s",passengers[i].email);
+					break;
+				case 6:
+					printf("\nReturning to Admin Menu......\n");
+					break;
+					 
+					 default:
+					 	printf("\nInvalid Choice\n");
+			}
+			if(choice>=1 && choice<=5){
+				savepassengers();
+				printf("\nPasssenger Details Updated Successfully");
+			}
+		} while(choice !=6);
+		break;
+	}
+}
+	if(found == 0){
+		printf("\nPassenger ID Not Found !\n");
+	}
+}
+
+void deletepassengers(){
+int id,i,j, found=-1, ch;
+char answer;
+struct Passenger *temp;
+if(passengercount==0){
+	printf("\nNo passenger registered !\n");
+	return;
+}	
+printf("\n============DELETE PASSENGER=============\n");
+printf("Enter Passenger ID: ");
+if(scanf("%d",&id)!=1){
+	while((ch = getchar())!='\n' && ch!=EOF);
+	printf("\nInvalid Passenger ID\n");
+	return;
+}
+for(i=0; i<passengercount; i++){
+	if(passengers[i].passenger_id==id){
+		found=i;
+		break;
+	}
+}
+	if(found == -1){
+		printf("\nPassengers Not Found !");
+		return;
+	}
+	for(j=0;j<bookingcount;j++){
+		if(bookings[j].booking_id==id){
+			printf("\nCannot this passenger !\n");
+			printf("\nPassenger has existing booking records !\n");
+			return;
+		}
+	}
+	printf("\nPassenger Name: %s\n",passengers[found].passenger_name);
+	printf("Are you sur you want to delete this passenger (Y/N): ");
+	scanf(" %c",&answer);
+	if(answer !='Y' && answer !='y'){
+		printf("\nDeletion Cancelled\n");
+		return;
+	}
+	for(i=found; i<passengercount-1; i++){
+		passengers[i]=passengers[i+1];
+	}
+	passengercount--;
+	if(passengercount==0){
+		free(passengers);
+		passengers=NULL;
+	}
+	else{
+		temp= realloc(passengers, passengercount * sizeof(struct Passenger));
+		if (temp !=NULL)
+		passengers=temp;
+	}
+savepassengers();
+printf("\nPASSENGER DELETED SUCCESSFULLY !\n");
+}
+
 
 void bookflight()
 {
