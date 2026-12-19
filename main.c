@@ -98,19 +98,24 @@ int main(){
 void displayMainMenu(){
 	int choice;
 	do{
-		printf("\n==========================================");
+		printf("\n==========================================\n");
 		printf("FLIGHT BOOKING AND AIRLINE MANAGEMENT SYSTEM");
-		printf("==========================================\n");
+		printf("\n==========================================\n");
 		printf("1. ADMIN LOGIN\n");
 		printf("2. PASSENGER REGISTRATION\n");
 		printf("3. SEARCH FLIGHTS\n");
-		printf("4. BOOK FLIGHT");
-		printf("5. CANCEL BOOKING");
-		printf("6. GENERATE REPORTS");
+		printf("4. BOOK FLIGHT\n");
+		printf("5. CANCEL BOOKING\n");
+		printf("6. GENERATE REPORTS\n");
 		printf("7. VIEW AVALAIBLE FLIGHTS\n");
 		printf("8. EXIT SYSTEM\n");
 		printf("Enter your choice: ");
-		scanf("%d", &choice);
+		if(scanf("%d",&choice)!=1){
+			while(getchar() !='\n');
+			printf("Invalid input ! please enter a number\n");
+			choice =0;
+			continue;
+		}
 		switch(choice){
 			case 1:
 				adminlogin();
@@ -163,7 +168,7 @@ void displayMainMenu(){
 		}
 	}
 	void adminMenu(){
-		int choice;
+		int choice, ch;
 		do{
 			printf("\n********** ADMIN DASHBOARD **************\n");
 			printf("1. ADD NEW FLIGHT\n");
@@ -172,36 +177,39 @@ void displayMainMenu(){
 			printf("4. DELETE FLIGHT\n");
 			printf("5. VIEW ALL PASSENGERS\n");
 			printf("6. VIEW ALL BOOKINGS\n");
-			printf("7. VIEW ALL PAYMENTS\n");
-			printf("8. VIEW PAYMENT RECORDS\n");
+			printf("7. VIEW PAYMENT RECORDS\n");
+			printf("8. SEARCH PASSENGERS\n");
 			printf("9. VIEW REVENUE REPORT\n");
 			printf("10. LOGOUT\n");
 			printf("Select any one option from above to proceed: ");
-			scanf("%d", &choice);
+			if(scanf("%d", &choice)!=1){
+				while((getchar())!='\n' && ch!=EOF);
+				choice=0;
+			}
 			switch(choice){
 				case 1:
 					addFlight();
 					break;
 				case 2:
-					displayFlights();
-					break;
-				case 3:
 					searchFlight();
 					break;
-				case 4:
+				case 3:
 					updateFlight();
 					break;
-				case 5:
+				case 4:
 					deleteFlight();
 					break;
-				case 6:
+				case 5:
 					displaypassengers();
 					break;
-				case 7:
+				case 6:
 					displaybookings();
 					break;
-				case 8:
+				case 7:
 					displayPayments();
+					break;
+				case 8:
+					searchpassengers();
 					break;
 				case 9:
 					generateReports();
@@ -216,6 +224,10 @@ void displayMainMenu(){
 	} 
 	
 	void addFlight(){
+		if(flightcount>=Max_Flights){
+			printf("\n Flight limit reached !");
+			return;
+		}
 		struct Flight * temp;
 		temp = realloc(flights,(flightcount + 1) * sizeof(struct Flight));
 		if(temp==NULL){
@@ -223,28 +235,36 @@ void displayMainMenu(){
 			return ;
 		}
 		flights =  temp;
-		flights [flightcount].flight_id=1001 + flightcount;
+		int nextID = 1001;
+		int i;
+		for(i=0; i<flightcount; i++){
+			if(flights[i].flight_id>=nextID){
+				nextID = flights[i].flight_id+1;
+			}
+		}
+		flights[flightcount].flight_id = nextID;
 		printf("\n========== ADD NEW FLIGHT ============\n");
+		printf("FLIGHT ID: %d\n", flights[flightcount].flight_id);
 		printf("Enter Airline Name: ");
-		scanf("%59[^\n]", flights[flightcount].airline);
+		scanf(" %59[^\n]", flights[flightcount].airline);
 		printf("Enter Flight Number: ");
-		scanf("%19[^\n]", flights[flightcount].flight_num);
+		scanf(" %19[^\n]", flights[flightcount].flight_num);
 		printf("Enter Departure City: ");
-		scanf("%39[^\n]", flights[flightcount].departure);
+		scanf(" %39[^\n]", flights[flightcount].departure);
 		printf("Enter Arrival City: ");
-		scanf("%39[^\n]", flights[flightcount].arrival);
+		scanf(" %39[^\n]", flights[flightcount].arrival);
 		printf("Enter Flight Date: ");
-		scanf("%14[^\n]", flights[flightcount].date);
+		scanf(" %14[^\n]", flights[flightcount].date);
 		printf("Enter Flight Time: ");
-		scanf("%14[^\n]", flights[flightcount].time);
+		scanf(" %14[^\n]", flights[flightcount].time);
 		printf("Enter Ticket Price: ");
-		scanf("%f", &flights[flightcount].price);
+		scanf(" %f", &flights[flightcount].price);
 		printf("Enter Total Seats: ");
-		scanf("%d", &flights[flightcount].totalseats);
+		scanf(" %d", &flights[flightcount].totalseats);
 		flights[flightcount].available_seats = flights[flightcount].totalseats;
 		flightcount++;
+		saveflights();
 		printf("\nFLIGHT ADDED SUCCESSFULLY !\n");
-		printf("FLIGHT ID: %d\n", flights[flightcount].flight_id);
 	}
 	void displayFlights(){
 		int x;
@@ -252,13 +272,13 @@ void displayMainMenu(){
 			printf("\nNo Available Flights\n");
 			return;
 		}
-		printf("\n============= AVAILABLE FLIGHTS ==============");
+		printf("\n============= AVAILABLE FLIGHTS ==============\n");
 		printf("%-8s %-20s %-12s %-15s %-15s %-12s %-10s %-10s\n","id", "airline", "Flight No", "From","To", "DATE", "PRICE", "SEATS");
 		printf("------------------------------------------------------------------------------------------------------------------\n");
 		for(x=0; x<flightcount;x++){
-			printf("%-8d %-20s %-12s %-15s %-15s %-12s %-10f %-10d\n", flights[x].flight_id, flights[x].airline, flights[x].flight_num, flights[x].departure, flights[x].arrival, flights[x].date, flights[x].price,flights[x].available_seats);
-			printf("\n=================================================================================================================================\n");
+			printf("%-8d %-20s %-12s %-15s %-15s %-12s %-12.2f %-10d\n", flights[x].flight_id, flights[x].airline, flights[x].flight_num, flights[x].departure, flights[x].arrival, flights[x].date, flights[x].price,flights[x].available_seats);
 		}
+		printf("\n=================================================================================================================================\n");
 	}
 	void searchFlight(){
 		int choice , i , found=0;
@@ -269,7 +289,7 @@ void displayMainMenu(){
 			printf("\n No Flights Available");
 			return;
 		}
-		printf("\n=========== SEARCH FLIGHTS =============");
+		printf("\n=========== SEARCH FLIGHTS =============\n");
 		printf("1. Search by Flight ID\n");
 		printf("2. Search by Flight Number\n");
 		printf("3. Search by  Route\n");
@@ -287,9 +307,9 @@ void displayMainMenu(){
 				break;
 			case 3:
 				printf("Enter Departure City: ");
-				scanf("%39[^\n]", departure);
+				scanf(" %39[^\n]", departure);
 				printf("Enter Destination City: ");
-				scanf("%39[^\n]", destination);
+				scanf(" %39[^\n]", destination);
 				break;
 			case 4:
 				printf("Enter Flight Date (DD/MM/YY): ");
@@ -528,7 +548,7 @@ void registerpassenger()
 		return;
 	}
 	printf("Enter Gender (M/F/O): ");
-	scanf("%c", &passengers[passengercount].passenger_gender);
+	scanf(" %c", &passengers[passengercount].passenger_gender);
 	if(passengers[passengercount].passenger_gender == 'm') passengers[passengercount].passenger_gender = 'M';
 	if(passengers[passengercount].passenger_gender == 'f') passengers[passengercount].passenger_gender = 'F';
 	if(passengers[passengercount].passenger_gender == 'o') passengers[passengercount].passenger_gender = 'O';
@@ -560,7 +580,7 @@ void displaypassengers()
 		printf("\n No Passengers Registered! \n");
 		return;
 	}
-	printf("\n========ALL PASSENGER========");
+	printf("\n========ALL PASSENGER========\n");
 	printf("%-8s %-25s %-5s %-8s %-15s %-30s \n", "ID", "Name", "Age", "Gender", "Phone", " Email");
 	printf("------------------------------------------\n");
 	for(x=0; x<passengercount; x++)
@@ -576,7 +596,7 @@ void searchpassengers()
 	char name[40];
 	if(passengercount==0)
 	{
-		printf("\nNo {assengers Registered\n");
+		printf("\nNo Passengers Registered\n");
 		return;
 	}
 	printf("\n========SEARCH PASSENGERS========\n");
@@ -622,7 +642,7 @@ void searchpassengers()
 		}
 	if(found == 0)
 	{
-		printf("\n PAASENGER NOT FOUND! \n");
+		printf("\n PASSENGER NOT FOUND! \n");
 	}
 }
 
@@ -796,10 +816,11 @@ void cancelbooking()
 	}
 	if(strcmp(bookings[bfound].booking_status, "Confirmed") != 0)
 	{
-		printf("\nPnly confirmed bookings can be cancelled (current status : %s).\n", bookings[bfound].booking_status);
+		printf("\nOnly confirmed bookings can be cancelled (current status : %s).\n", bookings[bfound].booking_status);
+		return;
 	}
 	printf("Are you sure you want to cancel this booking? (y/n): ");
-	scanf("%c", &answer);
+	scanf(" %c", &answer);
 	if(answer != 'y' && answer != 'Y')
 	{
 		printf("\nCancellation aborted. \n");
@@ -909,13 +930,20 @@ void processpayment()
 		printf("\nThe latest booking is not awaiting payment. \n");
 		return;
 	}
+	if(paymentcount>=Max_payments){
+		printf("\n Payment limit reached cannot process payment.\n");
+		return;
+	}
 	printf("\n========PAYMENT========\n");
 	printf("Booking ID : %d\n", bookings[b].booking_id);
 	printf("Amount Due : Rs. %.2f\n", bookings[b].total_fare);
 	for(tries = 0; tries<3 && !paid; tries++)
 		{
 			printf("Enter 16-digit card number (0 to cancel): ");
-			scanf(" %39[^\n]", card);
+			if(scanf(" %39[^\n]", card) !=1){
+				printf("\nInvalid Card Input !\n");
+				break;
+			}
 			if(strcmp(card, "0") == 0)
 			{
 				break;
@@ -968,9 +996,17 @@ void processpayment()
 	}
 	last4[4] = '\0';
 	temp = realloc(payments, (paymentcount + 1) * sizeof(struct Payment));
-	if(temp == NULL)
-	{
-		printf("\nMemory Allocation Failed\n");
+	if(temp==NULL){
+		printf("\nMemory Allocation Failed. Payment could not be processed\n");
+		for(i=0; i<flightcount; i++){
+			if(flights[i].flight_id == bookings[b].flight_id){
+				flights[i].available_seats+=bookings[b].numberofseats;
+				break;
+			}
+		}
+		strcpy(bookings[b].booking_status, "Cancelled");
+		saveflights();
+		savebookings();
 		return;
 	}
 	payments = temp;
@@ -1022,7 +1058,7 @@ void generateReceipt()
 	printf("Passenger   : %s\n", name);
 	printf("Amount      : Rs. %.2f\n", payments[p].amount);
 	printf("Card        : %s\n", payments[p].paymentcard);
-	printf("Status      : %s\n", payments[p].payment_status == 'p' ? "Paid" : "Refunded");
+	printf("Status      : %s\n", payments[p].payment_status == 'P' ? "Paid" : "Refunded");
 	printf("+---------------------------------------------+\n");
 }
 
@@ -1048,6 +1084,7 @@ void generateReports()
 {
 	int i, b, confirmed = 0, cancelled = 0, pending = 0, seatsSold = 0, sold;
 	float revenue = 0, refunds = 0, flightRevenue;
+	float netRevenue = revenue-refunds;
 	printf("\n========SYSTEM REPORT========\n");
 	for(i=0; i<bookingcount; i++)
 		{
@@ -1077,7 +1114,7 @@ void generateReports()
 	printf("Cancelled          : %d\n", cancelled);
 	printf("Pending            : %d\n", pending);
 	printf("Seats Sold(active) : %d\n", seatsSold);
-	printf("Total Revenue      : Rs. %.2f\n", revenue);
+	printf("Net Revenue      : Rs. %.2f\n", netRevenue);
 	printf("Total Refunded     : Rs. %.2f\n", refunds);
 	if(flightcount>0)
 	{
