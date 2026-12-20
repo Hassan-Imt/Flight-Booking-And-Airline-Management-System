@@ -108,9 +108,8 @@ void displayMainMenu(){
 		printf("3. SEARCH FLIGHTS\n");
 		printf("4. BOOK FLIGHT\n");
 		printf("5. CANCEL BOOKING\n");
-		printf("6. GENERATE REPORTS\n");
-		printf("7. VIEW AVALAIBLE FLIGHTS\n");
-		printf("8. EXIT SYSTEM\n");
+		printf("6. VIEW AVAILABLE FLIGHTS\n");
+		printf("7. EXIT SYSTEM\n");
 		printf("Enter your choice: ");
 		if(scanf("%d",&choice)!=1){
 			while(getchar() !='\n');
@@ -135,19 +134,16 @@ void displayMainMenu(){
 				cancelbooking();
 				break;
 			case 6:
-				generateReports();
-				break;
-			case 7:
 				displayFlights();
 				break;
-			case 8:
-				printf("SYSTEM EXITED SUCCESSFULLY ! THANK YOU FOR USING OUR SYSTEM !");
+			case 7:
+				printf("\nSYSTEM EXITED SUCCESSFULLY ! THANK YOU FOR USING OUR SYSTEM !\n");
 				break;
 				
 				default:
-					printf("You have selected an Invalid choice Try again!");
+					printf("\nYou have selected an Invalid choice Try again!\n");
 		}
-	} while(choice!=8);
+	} while(choice!=7);
 }
 
 	// breaking menu here
@@ -301,7 +297,7 @@ void displayMainMenu(){
 	}
 	void searchFlight(){
 		int choice , i , found=0;
-		int id;
+		int id=-1;
 		char flightNo[20];
 		char departure[40] , destination[40] , date[15];
 		if(flightcount==0){
@@ -342,32 +338,22 @@ void displayMainMenu(){
 					printf("\nInvalid Search Choice\n");
 					return;
 		}
-		for(i=0 ; i<flightcount; i++){
-			if(choice==1 && flights[i].flight_id==id) {
-				found = 1;
-			}
-		
-		else if(choice==2 && strcmp(flights[i].flight_num, flightNo)==0){
-		        found = 1;	
-		}
-		else if(choice==3 && strcmp(flights[i].departure , departure)==0 && strcmp(flights[i].arrival,destination)==0){
-			found = 1;
-		}
-		else if(choice==4 && strcmp(flights[i].date,date)==0){
-		found = 1;	
-		}
-		if(found==1){
+	for(i=0; i<flightcount; i++){
+		if((choice==1 && flights[i].flight_id==id) ||
+		   (choice==2 && strcmp(flights[i].flight_num, flightNo)==0) ||
+		   (choice==3 && strcmp(flights[i].departure, departure)==0 && strcmp(flights[i].arrival, destination)==0) ||
+		   (choice==4 && strcmp(flights[i].date, date)==0)){
+			found++;
 			printf("\n========== FLIGHT FOUND ============\n");
-			printf("FLIGHT ID: %d\n",flights[i].flight_id);
-			printf("AIRLINE: %s\n",flights[i].airline);
-			printf("FLIGHT NUMBER: %s\n",flights[i].flight_num);
-			printf("DEPARTURE: %s\n",flights[i].departure);
-			printf("ARRIVAL: %s\n",flights[i].arrival);
-			printf("DATE: %s\n",flights[i].date);
-			printf("TIME: %s\n",flights[i].time);
-			printf("TICKET PRICE: Rs %.2f\n",flights[i].price);
-			printf("AVAILABLE SEATS: %d\n",flights[i].available_seats);
-			break;
+			printf("FLIGHT ID: %d\n", flights[i].flight_id);
+			printf("AIRLINE: %s\n", flights[i].airline);
+			printf("FLIGHT NUMBER: %s\n", flights[i].flight_num);
+			printf("DEPARTURE: %s\n", flights[i].departure);
+			printf("ARRIVAL: %s\n", flights[i].arrival);
+			printf("DATE: %s\n", flights[i].date);
+			printf("TIME: %s\n", flights[i].time);
+			printf("TICKET PRICE: Rs %.2f\n", flights[i].price);
+			printf("AVAILABLE SEATS: %d\n", flights[i].available_seats);
 		}
 	}
 		if(found==0){
@@ -505,7 +491,7 @@ void deleteFlight()
 		}
 		for(i=0; i<bookingcount; i++)
 		{
-			if(bookings[i].flight_id==id && strcmp(bookings[i].booking_status, "Cancelled")==0)
+			if(bookings[i].flight_id==id && strcmp(bookings[i].booking_status, "Cancelled")!=0)
 			{
 				printf("\nCannot delete: this flight has confirmed bookings. Cancel them first.\n");
 				return;
@@ -584,7 +570,7 @@ void registerpassenger()
 	if(passengers[passengercount].passenger_gender == 'o') passengers[passengercount].passenger_gender = 'O';
 	if(passengers[passengercount].passenger_gender != 'M' && passengers[passengercount].passenger_gender != 'F' && passengers[passengercount].passenger_gender != 'O')
 	{
-		printf("\nInavlid gender. Registration cancelled! \n");
+		printf("\nInvalid gender. Registration cancelled! \n");
 		return;
 	}
 	printf("Enter Phone Number: ");
@@ -679,6 +665,7 @@ void searchpassengers()
 void updatepassengers(){
 	int  choice,id, i, ch, found=0,valid, newAge;
 	char newEmail[60];
+	char newGender;
 	if(passengercount==0){
 		printf("\nNO passengers registered yet !\n");
 		return;
@@ -724,19 +711,17 @@ void updatepassengers(){
                     passengers[i].passenger_age=newAge;
 					 break;
 				case 3:
-					printf("Enter New Gender (M/F): ");
-					scanf(" %c", &passengers[i].passenger_gender);
-					 if(passengers[i].passenger_gender >= 'a' &&
-                    passengers[i].passenger_gender <= 'z'){
-                    passengers[i].passenger_gender -= 32;
-                                      }
-
-                    if(passengers[i].passenger_gender != 'M' &&
-                        passengers[i].passenger_gender != 'F'){
-                         printf("\nInvalid Gender!\n");
-                         valid=0;
-						 break;
-						 }
+				 printf("Enter New Gender (M/F/O): ");
+                 scanf(" %c", &newGender);
+                 if(newGender>='a' && newGender<='z'){
+                newGender -= 32;
+                                 }
+                if(newGender!='M' && newGender!='F' && newGender!='O'){
+                printf("\nInvalid Gender!\n");
+                 valid=0;
+                    break;
+                       }
+                 passengers[i].passenger_gender = newGender;
                         break;
 				case 4:
 					printf("Enter New Phone: ");
@@ -836,7 +821,7 @@ void bookflight()
 	struct Booking *temp;
 	if(flightcount == 0)
 	{
-		printf("\nNo Fligths Available\n");
+		printf("\nNo Flights Available\n");
 		return;
 	}
 	if(bookingcount >= Max_booking || paymentcount >= Max_payments)
@@ -1405,7 +1390,7 @@ void saveflights()
 	FILE *fp = fopen("flights.dat", "wb");
 	if(fp == NULL)
 	{
-		printf("\nWarningg: could not save flights.dat\n");
+		printf("\nWarning: could not save flights.dat\n");
 		return;
 	}
 	fwrite(&flightcount, sizeof(int), 1, fp);
